@@ -5,11 +5,12 @@ across 12 devices. Handles duplicate batches, late-arriving and out-of-order
 readings, statistical anomaly detection, trapezoidal integration for billing,
 and device silence monitoring.
 
+
 ## How to Run
 
 ### Setup
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/crypticwisdom/iot-pipeline.git
 cd iot-pipeline
 python -m venv venv
 source venv/bin/activate        # Windows: venv\Scripts\activate
@@ -21,10 +22,26 @@ pip install -r requirements.txt
 python -m pipeline run --data-dir ./data --out-dir ./out
 ```
 
+Or using Make:
+```bash
+make run
+```
+
 ### Run tests
 ```bash
 pytest tests/ -v
 ```
+
+Or using Make:
+```bash
+make test
+```
+
+### Setup using Make (alternative to manual setup above)
+```bash
+make setup
+```
+
 
 ## Output Files
 
