@@ -32,7 +32,7 @@ else
 endif
 
 run:
-	$(PYTHON) -m pipeline run --data-dir ./data --out-dir ./out
+	$(PYTHON) -m pipeline run --data-dir ./pipeline/data --out-dir ./out
 
 test:
 	$(PYTHON) -m pytest tests/ -v

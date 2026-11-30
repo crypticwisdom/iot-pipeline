@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test-and-run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Unit tests
+        run: pytest tests/ -v
+      - name: Full pipeline run on the fixture
+        run: python -m pipeline run --data-dir ./pipeline/data --out-dir ./out
+      - name: Check results against ground truth
+        run: |
+          python - <<'PY'
+          import json
+          s = json.load(open("out/dq_summary.json"))
+          expected = {"files_read": 720, "batches_unique": 16119, "readings_kept": 321099}
+          for k, v in expected.items():
+              assert s[k] == v, f"{k}: expected {v}, got {s[k]}"
+          assert s["anomalies_by_rule"]["R1"] == 198 and s["anomalies_by_rule"]["R4"] == 80
+          print("Ground-truth checks passed")
+          PY
