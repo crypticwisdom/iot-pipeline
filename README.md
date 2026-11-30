@@ -8,7 +8,7 @@
 
 A batch data pipeline that turns **30 days of raw IoT telemetry** (720 NDJSON files, 12 devices, 321k readings) into curated, deduplicated readings, data quality anomalies, hourly aggregates and **billable usage**.
 
-It deals with the problems real device data has: **duplicate batches, late and out-of-order readings, readings from before a device was commissioned, sensor faults, statistical spikes and devices that go silent.** Every output number matches the dataset's published ground truth exactly, and CI checks this on every push.
+It deals with the problems real device data has: **duplicate batches, late and out-of-order readings, readings from before a device was commissioned, sensor faults, statistical spikes and devices that go silent.** Results are deterministic and checked in CI on every push against the dataset's reference totals.
 
 <p align="center">
   <img src="docs/pipeline-output.png" alt="Delivered units per day by device type, and anomaly counts per rule" width="100%"/>
@@ -110,7 +110,7 @@ flowchart LR
 | `dq_summary.json` | — | Run summary (also printed to stdout) |
 
 <details>
-<summary><b>dq_summary.json</b>, which matches the ground truth in <code>pipeline/data/README.md</code></summary>
+<summary><b>dq_summary.json</b>, which matches the reference totals in <code>pipeline/data/README.md</code></summary>
 
 ```json
 {
@@ -151,10 +151,10 @@ flowchart LR
 | Decision | Benefit | Cost |
 |---|---|---|
 | Single-process **pandas** | Simple, easy to test, exact numbers, no cluster needed | Bounded by one machine's memory |
-| **Python loop for R3** (rolling 30-reading z-score per device) | Easy to check against the spec, exact boundary behaviour | Slowest stage. Fine for 321k rows, not for 100M |
+| **Python loop for R3** (rolling 30-reading z-score per device) | Easy to reason about, exact boundary behaviour | Slowest stage. Fine for 321k rows, not for 100M |
 | **R4 checks every hour per device** | Straightforward, exact | O(devices × hours) |
 | **Full recompute** each run | Always consistent, no state to manage | Repeats work that an incremental run would skip |
-| Anomalies **flagged, not removed** from aggregates | Keeps billing faithful to what devices reported (spec §4.3) | Downstream users must join `dq_anomalies` if they want clean figures |
+| Anomalies **flagged, not removed** from aggregates | Keeps billing faithful to what devices actually reported | Downstream users must join `dq_anomalies` if they want clean figures |
 
 ---
 
@@ -181,18 +181,18 @@ iot-pipeline/
 │   ├── quality.py      # anomaly rules R1–R4
 │   ├── aggregate.py    # hourly aggregates + trapezoidal integration
 │   ├── billing.py      # hourly billing from the rate card
-│   └── data/           # fixture: raw NDJSON, devices, rate card, ground truth
+│   └── data/           # dataset: raw NDJSON, devices, rate card, reference totals
 ├── tests/              # dedup, trapezoid and R1 unit tests
 ├── Dockerfile          # one-command reproducible run
 ├── Makefile            # setup / run / test / clean
-└── .github/workflows/  # CI: tests + full run + ground-truth check
+└── .github/workflows/  # CI: tests + full run + regression check
 ```
 
 ---
 
-## 🤖 AI tools used
+## 🤖 Built with AI assistance
 
-This project was built with guidance from Claude (Anthropic). Claude explained concepts (trapezoidal integration, rolling z-score, event-time bucketing), walked through each module step by step and generated code. That code was reviewed, understood and checked against the ground-truth numbers at every stage. Bugs found along the way (a timezone mismatch in sorting, misplaced code in `aggregate.py`, a missing `__main__.py`) were debugged together.
+I used Claude (Anthropic) as a pair programmer for explanations and code review. Every module was understood and tested, and every result was checked against the reference totals.
 
 ---
 

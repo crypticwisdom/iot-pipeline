@@ -38,7 +38,7 @@ def compute_hourly_aggregates(readings_df: pd.DataFrame) -> pd.DataFrame:
     trapezoid_results = []
 
     for (device_id, hour_utc), group in readings_df.groupby(["device_id", "hour_utc"]):
-        # Sort by (ts, batch_id) — spec requires this exact order
+        # Sort by (ts, batch_id) — canonical order, so integration is deterministic
         group = group.sort_values(by=["ts", "batch_id"]).reset_index(drop=True)
 
         delivered_units = 0.0

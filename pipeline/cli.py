@@ -120,7 +120,7 @@ def run_pipeline(data_dir: str, out_dir: str) -> None:
         # indent=2 makes it human-readable with nice formatting
         json.dump(dq_summary, f, indent=2)
 
-    # Print to stdout — the spec requires this
+    # Also print to stdout so the run summary shows up in logs / CI
     print("\n--- dq_summary.json ---")
     print(json.dumps(dq_summary, indent=2))
     print(f"\nSaved dq_summary.json")

@@ -16,9 +16,9 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Unit tests
         run: pytest tests/ -v
-      - name: Full pipeline run on the fixture
+      - name: Full pipeline run on the sample dataset
         run: python -m pipeline run --data-dir ./pipeline/data --out-dir ./out
-      - name: Check results against ground truth
+      - name: Regression check against reference totals
         run: |
           python - <<'PY'
           import json
@@ -27,5 +27,5 @@ jobs:
           for k, v in expected.items():
               assert s[k] == v, f"{k}: expected {v}, got {s[k]}"
           assert s["anomalies_by_rule"]["R1"] == 198 and s["anomalies_by_rule"]["R4"] == 80
-          print("Ground-truth checks passed")
+          print("Regression checks passed")
           PY

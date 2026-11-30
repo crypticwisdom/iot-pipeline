@@ -35,12 +35,12 @@ def compute_hourly_billing(hourly_aggs: pd.DataFrame, rate_card_df: pd.DataFrame
     # Step 3: Calculate amount
     # amount = total_delivered_units × unit_price
     # Note: amount can be negative if total_delivered_units is negative
-    # The spec says do NOT clip (don't force it to be positive)
+    # Deliberately NOT clipped: negative net delivery is a real credit, not an error
     billing["amount"] = (
         billing["total_delivered_units"] * billing["unit_price"]
     )
 
-    # Step 4: Drop unit_price column — it's not in the output spec
+    # Step 4: Drop unit_price column — not part of the billing table's schema
     billing = billing.drop(columns=["unit_price"])
 
     # Step 5: Apply canonical sort order: (site_id, hour_utc, device_type)

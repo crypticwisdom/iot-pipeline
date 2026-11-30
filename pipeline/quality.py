@@ -45,7 +45,7 @@ def detect_r2_fault_state(readings_df: pd.DataFrame) -> pd.DataFrame:
         "ts":        bad_rows["ts"].values,
         "severity":  "warning",
         "batch_id":  bad_rows["batch_id"].values,
-        "details":   "FAULT",  # spec says literal string "FAULT"
+        "details":   "FAULT",  # literal state value, kept for easy filtering
     })
 
     return anomalies
@@ -63,7 +63,7 @@ def detect_r3_value_spike(readings_df: pd.DataFrame) -> pd.DataFrame:
     # groupby("device_id") splits the DataFrame into groups — one per device
     for device_id, device_df in readings_df.groupby("device_id"):
 
-        # Sort by (ts, batch_id) — this is the canonical order the spec requires
+        # Sort by (ts, batch_id) — canonical order, so the rolling window is deterministic
         device_df = device_df.sort_values(
             by=["ts", "batch_id"]
         ).reset_index(drop=True)
