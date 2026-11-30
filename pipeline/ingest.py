@@ -27,7 +27,7 @@ def read_all_batches(files: list[str], data_dir: str) -> pd.DataFrame:
 
     for file_path in files:
         # Convert full path to relative path like "raw/readings/2026-04-01T00.ndjson"
-        # The spec requires this exact format
+        # Stable relative path: used as the deterministic dedup tie-breaker
         source_file = os.path.relpath(file_path, data_dir).replace("\\", "/")
 
         with open(file_path, "r") as f:
